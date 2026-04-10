@@ -3,3 +3,4 @@ dist/
 .ff-cache/
 *.tgz
 .env
+CLAUDE.md
