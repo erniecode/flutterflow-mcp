@@ -47,7 +47,9 @@ export async function listProjects(): Promise<FlutterFlowProject[]> {
   }
 
   const data = (await res.json()) as Record<string, unknown>;
-  return (data.projects ?? data ?? []) as FlutterFlowProject[];
+  // API may return { projects: [...] }, or { data: [...] }, or a direct array
+  const list = data.projects ?? data.data ?? data;
+  return (Array.isArray(list) ? list : Object.values(list)) as FlutterFlowProject[];
 }
 
 export async function listPartitionedFileNames(
