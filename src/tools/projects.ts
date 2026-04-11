@@ -14,8 +14,8 @@ export function registerProjectTools(server: McpServer) {
     "List all FlutterFlow projects accessible with your API token",
     {},
     async () => {
-      const projects = await api.listProjects();
-      const summary = projects.map((p) => `- **${p.projectName}** (${p.projectId})`).join("\n");
+      const projects = (await api.listProjects()).filter((p) => p != null);
+      const summary = projects.map((p) => `- **${p.projectName ?? "Unnamed"}** (${p.projectId ?? "no-id"})`).join("\n");
       return {
         content: [{ type: "text", text: projects.length ? `## Your Projects\n\n${summary}` : "No projects found." }],
       };

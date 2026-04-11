@@ -46,10 +46,22 @@ export async function listProjects(): Promise<FlutterFlowProject[]> {
     throw new Error(`Failed to list projects: ${res.status} ${res.statusText}`);
   }
 
-  const data = (await res.json()) as Record<string, unknown>;
-  // API may return { projects: [...] }, or { data: [...] }, or a direct array
-  const list = data.projects ?? data.data ?? data;
-  return (Array.isArray(list) ? list : Object.values(list)) as FlutterFlowProject[];
+  // Response shape: { success: true, value: "<JSON string with { entries: [...] }>" }
+  const data = (await res.json()) as { success: boolean; value?: string };
+  if (!data.success || !data.value) return [];
+  const parsed = JSON.parse(data.value) as { entries?: unknown[] };
+  const entries = parsed.entries ?? [];
+  return entries
+    .filter((e): e is Record<string, unknown> => e != null && typeof e === "object")
+    .map((e) => {
+      const project = (e.project ?? {}) as Record<string, unknown>;
+      return {
+        projectId: e.id as string,
+        projectName: project.name as string,
+        ownerEmail: project.ownerEmail as string,
+        updatedAt: (project.Extras as Record<string, unknown>)?.updatedAt as string,
+      } as FlutterFlowProject;
+    });
 }
 
 export async function listPartitionedFileNames(
